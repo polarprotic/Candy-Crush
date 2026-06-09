@@ -1,0 +1,294 @@
+const width = 4;
+const height = 4;
+const board = document.querySelector(".board");
+let moves = 30;
+document.querySelector(".moves").innerHTML = `Moves: ${moves}`;
+
+const sym = [
+    'img1.png',
+    'img2.png',
+    'img3.png',
+    'img4.png',
+    'img5.png',
+    'img6.png'
+];
+
+function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function generateBoard() {
+
+    for(let i = 0; i < width; i++) {
+        for(let j = 0; j < height; j++) {
+
+            let random = randomInt(0, sym.length - 1);
+
+            let y = document.getElementsByClassName(
+                `${i + 1}-${j + 1}-col`
+            )[0];
+
+            y.innerHTML = `<img src="${sym[random]}" alt="">`;
+y.addEventListener("click", selectCandy);
+        }
+    }
+
+}
+
+generateBoard();
+
+let checkFlag = false;
+
+function checkThreeinRow() {
+    for (let i = 0; i < width; i++) {
+        for (let j = 0; j < height - 2; j++) {
+
+            let y = document.getElementsByClassName(
+                `${i + 1}-${j + 1}-col`
+            )[0];
+
+            if (
+                y.innerHTML ==
+                document.getElementsByClassName(`${i + 1}-${j + 2}-col`)[0].innerHTML &&
+                y.innerHTML ==
+                document.getElementsByClassName(`${i + 1}-${j + 3}-col`)[0].innerHTML
+            ) {
+
+                checkFlag = true;
+                moves = moves-1;
+                document.querySelector(".moves").innerHTML = `Moves: ${moves}`;
+
+                //FIRST CANDY
+                document.getElementsByClassName(
+                    `${i + 1}-${j + 1}-col`
+                )[0].innerHTML = `<img src="${sym[randomInt(0, sym.length - 1)]}" alt="">`;
+
+                document.getElementsByClassName(
+                    `${i + 1}-${j + 1}-col`
+                )[0].style.backgroundColor = "white";
+
+                //SECOND CANDY
+
+                document.getElementsByClassName(
+                    `${i + 1}-${j + 2}-col`
+                )[0].innerHTML = `<img src="${sym[randomInt(0, sym.length - 1)]}" alt="">`;
+
+                document.getElementsByClassName(
+                    `${i + 1}-${j + 2}-col`
+                )[0].style.backgroundColor = "white";
+
+
+                //THIRD CANDY
+                document.getElementsByClassName(
+                    `${i + 1}-${j + 3}-col`
+                )[0].innerHTML = `<img src="${sym[randomInt(0, sym.length - 1)]}" alt="">`;
+
+                document.getElementsByClassName(
+                    `${i + 1}-${j + 3}-col`
+                )[0].style.backgroundColor = "white";
+            }
+        }
+    }
+}
+
+
+
+function checkThreeinCol() {
+    for (let i = 0; i < width - 2; i++) {
+        for (let j = 0; j < height; j++) {
+
+            let y = document.getElementsByClassName(
+                `${i + 1}-${j + 1}-col`
+            )[0];
+
+            if (
+                y.innerHTML ==
+                document.getElementsByClassName(`${i + 2}-${j + 1}-col`)[0].innerHTML &&
+                y.innerHTML ==
+                document.getElementsByClassName(`${i + 3}-${j + 1}-col`)[0].innerHTML
+            ) {
+
+                checkFlag = true;
+
+                moves = moves-1;
+                document.querySelector(".moves").innerHTML = `Moves: ${moves}`;
+                  
+
+                //FIRST CANDY
+                document.getElementsByClassName(
+                    `${i + 1}-${j + 1}-col`
+                )[0].innerHTML = `<img src="${sym[randomInt(0, sym.length - 1)]}" alt="">`;
+            
+                 document.getElementsByClassName(
+                    `${i + 1}-${j + 1}-col`
+                )[0].style.backgroundColor = "white";
+
+                 //SECOND CANDY
+                document.getElementsByClassName(
+                    `${i + 2}-${j + 1}-col`
+                )[0].innerHTML = `<img src="${sym[randomInt(0, sym.length - 1)]}" alt="">`;
+
+                 document.getElementsByClassName(
+                    `${i + 2}-${j + 1}-col`
+                )[0].style.backgroundColor = "white";
+
+                    //THIRD CANDY
+                document.getElementsByClassName(
+                    `${i + 3}-${j + 1}-col`
+                )[0].innerHTML = `<img src="${sym[randomInt(0, sym.length - 1)]}" alt="">`;
+
+                 document.getElementsByClassName(
+                    `${i + 3}-${j + 1}-col`
+                )[0].style.backgroundColor = "white";
+            }
+
+        }
+    }
+}
+do {
+    checkFlag = false;
+    checkThreeinRow();
+    checkThreeinCol();
+} while (checkFlag);
+
+
+
+let firstCandy = null;
+let secondCandy = null;
+
+
+
+function selectCandy(event) {
+
+   if (firstCandy === null) {
+    firstCandy = event.target.closest(".col");
+    return;
+}
+
+if (firstCandy === event.target.closest(".col")) {
+    return;
+}
+    secondCandy = event.target.closest(".col");
+
+    let temp = firstCandy.innerHTML;
+    firstCandy.innerHTML = secondCandy.innerHTML;
+    secondCandy.innerHTML = temp;
+
+
+  checkFlag = false;
+checkThreeinRow();
+checkThreeinCol();
+
+if (!checkFlag) {
+    let temp2 = firstCandy.innerHTML;
+    firstCandy.innerHTML = secondCandy.innerHTML;
+    secondCandy.innerHTML = temp2;
+}
+
+
+    firstCandy = null;
+    secondCandy = null;
+
+    if (checkFlag) {
+    do {
+        checkFlag = false;
+        checkThreeinRow();
+        checkThreeinCol();
+    } while (checkFlag);
+}
+
+
+let allWhite = true;
+
+for (let i = 0; i < height; i++) {
+    for (let j = 0; j < width; j++) {
+
+        if (
+            document.getElementsByClassName(
+                `${i + 1}-${j + 1}-col`
+            )[0].style.backgroundColor != "white"
+        ) {
+            allWhite = false;
+            break;
+        }
+    }
+
+    if (!allWhite) break;
+}
+
+if (allWhite) {
+    alert("Congratulations! You Win!");
+}
+else if (moves <= 0) {
+    alert("Game Over! You Lose!");
+}
+}
+
+
+
+//Shuffle the board if there are no possible moves left
+function hasPossibleMove() {
+
+    for (let i = 0; i < width; i++) {
+        for (let j = 0; j < height; j++) {
+
+            let curr = document.getElementsByClassName(
+                `${i + 1}-${j + 1}-col`
+            )[0];
+
+            // check right neighbor
+            if (j < height - 1) {
+
+                let next = document.getElementsByClassName(
+                    `${i + 1}-${j + 2}-col`
+                )[0];
+
+                let temp = curr.innerHTML;
+                curr.innerHTML = next.innerHTML;
+                next.innerHTML = temp;
+
+                checkFlag = false;
+                checkThreeinRow();
+                checkThreeinCol();
+
+                temp = curr.innerHTML;
+                curr.innerHTML = next.innerHTML;
+                next.innerHTML = temp;
+
+                if (checkFlag) {
+                    return true;
+                }
+            }
+
+            // check bottom neighbor
+            if (i < width - 1) {
+
+                let next = document.getElementsByClassName(
+                    `${i + 2}-${j + 1}-col`
+                )[0];
+
+                let temp = curr.innerHTML;
+                curr.innerHTML = next.innerHTML;
+                next.innerHTML = temp;
+
+                checkFlag = false;
+                checkThreeinRow();
+                checkThreeinCol();
+
+                temp = curr.innerHTML;
+                curr.innerHTML = next.innerHTML;
+                next.innerHTML = temp;
+
+                if (checkFlag) {
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
+
+//Check win/lose conditions
+
